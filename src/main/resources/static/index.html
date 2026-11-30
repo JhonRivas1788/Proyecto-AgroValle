@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroValle Connect | Mercado Agricola Valle del Cauca</title>
+    <style>
+        body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; background: #f4f7f5; color: #1f2937; }
+        header { background: #1b5e20; color: white; padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .card { background: white; border-radius: 10px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        h2 { margin-top: 0; color: #1b5e20; font-size: 1.2rem; border-bottom: 2px solid #e8f5e9; padding-bottom: 0.5rem; }
+        input, select, button { width: 100%; padding: 0.65rem; margin: 0.4rem 0; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; }
+        button { background: #2e7d32; color: white; font-weight: 600; border: none; cursor: pointer; }
+        button:hover { background: #1b5e20; }
+        pre { background: #0f172a; color: #38bdf8; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; }
+        .badge { background: #a5d6a7; color: #1b5e20; padding: 0.3rem 0.7rem; border-radius: 999px; font-weight: bold; font-size: 0.85rem; }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <strong>AgroValle Connect</strong> — Conexion Directa Campo-Ciudad (Valle del Cauca)
+    </div>
+    <span id="api-status" class="badge">Verificando API...</span>
+</header>
+<div class="container">
+    <div class="card">
+        <h2>1. Registro de Usuario (Agricultor / Comerciante)</h2>
+        <input id="reg-nombre" placeholder="Nombre completo" value="Carlos Gomez">
+        <input id="reg-cedula" placeholder="Cedula (6-10 digitos)" value="1144098765">
+        <input id="reg-correo" placeholder="Correo electronico" value="carlos.dagua@agrovalle.co">
+        <input id="reg-pass" type="password" placeholder="Contrasena segura" value="Agro2026*">
+        <select id="reg-rol">
+            <option value="AGRICULTOR">AGRICULTOR</option>
+            <option value="COMPRADOR">COMPRADOR</option>
+        </select>
+        <select id="reg-municipio">
+            <option value="Dagua">Dagua</option>
+            <option value="Palmira">Palmira</option>
+            <option value="Buga">Buga</option>
+            <option value="Tulua">Tulua</option>
+            <option value="Caicedonia">Caicedonia</option>
+            <option value="Jamundi">Jamundi</option>
+            <option value="Cali">Cali</option>
+        </select>
+        <button onclick="registrar()">Registrar Cuenta</button>
+    </div>
+
+    <div class="card">
+        <h2>2. Autenticacion JWT & Catalogo Regional</h2>
+        <input id="log-correo" placeholder="Correo" value="carlos.dagua@agrovalle.co">
+        <input id="log-pass" type="password" placeholder="Contrasena" value="Agro2026*">
+        <button onclick="login()">Iniciar Sesion (Obtener Token JWT)</button>
+        <hr>
+        <select id="filtro-muni">
+            <option value="">Todos los municipios</option>
+            <option value="Dagua">Dagua</option>
+            <option value="Palmira">Palmira</option>
+            <option value="Buga">Buga</option>
+        </select>
+        <button onclick="consultarCatalogo()">Consultar Ofertas y Promedio de Precios</button>
+    </div>
+
+    <div class="card" style="grid-column: span 2;">
+        <h2>Respuesta JSON de la API REST</h2>
+        <pre id="output">{ "mensaje": "Listo para interactuar con /api/v1/..." }</pre>
+    </div>
+</div>
+
+<script>
+let jwtToken = "";
+const out = (data) => document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+
+fetch("/api/v1/estado").then(r => r.json()).then(d => {
+    document.getElementById("api-status").textContent = "API " + d.estado + " (" + d.version + ")";
+}).catch(() => document.getElementById("api-status").textContent = "API Offline");
+
+async function registrar() {
+    const res = await fetch("/api/v1/auth/registro", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            nombre: document.getElementById("reg-nombre").value,
+            cedula: document.getElementById("reg-cedula").value,
+            correo: document.getElementById("reg-correo").value,
+            password: document.getElementById("reg-pass").value,
+            rol: document.getElementById("reg-rol").value,
+            municipio: document.getElementById("reg-municipio").value
+        })
+    });
+    out(await res.json());
+}
+
+async function login() {
+    const res = await fetch("/api/v1/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            correo: document.getElementById("log-correo").value,
+            password: document.getElementById("log-pass").value
+        })
+    });
+    const data = await res.json();
+    if (data.token) jwtToken = data.token;
+    out(data);
+}
+
+async function consultarCatalogo() {
+    const muni = document.getElementById("filtro-muni").value;
+    const url = muni ? `/api/v1/productos?municipio=${encodeURIComponent(muni)}` : "/api/v1/productos";
+    const res = await fetch(url);
+    const catalogo = await res.json();
+    const promRes = await fetch("/api/v1/productos/promedio-precios");
+    const promedios = await promRes.json();
+    out({ catalogo, promediosRegionales: promedios });
+}
+</script>
+</body>
+</html>

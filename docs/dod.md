@@ -1,15 +1,13 @@
-# Definition of Done (DoD) - AgroValle Connect
+# Definition of Done (DoD) — AgroValle Connect (ISO/IEC 25010)
 
-Contrato técnico basado en el estándar **ISO/IEC 25010**. Una tarea o historia de usuario se considera oficialmente "Terminada" (Done) al cumplir con:
+1. **Funcionalidad y Criterios BDD:** Todos los escenarios Given-When-Then de la Historia de Usuario implementados y verificados.
+2. **Arquitectura Limpia:** Separacion estricta MVC en 4 capas (`controller` con DTOs, `service` con `@Transactional`, `repository`, `model` 3FN) y aplicacion de patrones GoF (`Strategy`, `Observer`, `Repository`, `DTO`).
+3. **Estandar de Codigo:** Ejecucion de `./mvnw checkstyle:check` con **0 errores** y **0 advertencias**.
+4. **Cobertura de Pruebas (TDD):** Suite automatizada JUnit 5 + MockMvc con cobertura de lineas **>= 60%** verificada por JaCoCo (`./mvnw clean verify`).
+5. **Integracion y Despliegue Continuo:** Workflows `.github/workflows/ci.yml` y `.github/workflows/cd.yml` ejecutados en verde en `main`, con endpoint `/api/v1/estado` respondiendo `HTTP 200 OK`.
 
-- [ ] **Build Local**: El proyecto compila sin errores en Java 17 / Maven (`mvn clean install`).
-- [ ] **Linter Pass (Mantenibilidad)**: Cero advertencias de Checkstyle (`mvn checkstyle:check`, basado en Google Java Style).
-- [ ] **Functional Correctness**: El 100% de las pruebas unitarias existentes pasan (`mvn test`).
-- [ ] **Cobertura de Código**: Cobertura mínima del 60% verificada con JaCoCo (`mvn verify`).
-- [ ] **BDD**: Criterios de aceptación estructurados en formato Given-When-Then para cada historia.
-- [ ] **Control de Versiones**: Commits bajo el estándar Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
-- [ ] **Ramas**: Ninguna tarea se desarrolla directamente sobre `main`; se usa una rama `feature/HU-xx-descripcion` por historia.
-- [ ] **Peer Review**: Todo Pull Request revisado y aprobado por al menos un compañero de equipo antes de fusionar.
-- [ ] **Automatización (Husky)**: Hooks de pre-commit activos que impiden el commit si falla el linter o las pruebas.
-- [ ] **Integración Continua (CI)**: El pipeline de GitHub Actions (build + linter + tests) pasa en verde antes del merge.
-- [ ] **Documentación**: El `README.md` y la documentación de `/docs` quedan actualizados con el cambio.
+**Firmado por Celula Scrum:**
+- Jhon Stiven Rivas Angulo (Scrum Master)
+- Reinaldo Daniel Nino Belalcazar (Product Owner)
+- Kevin Andres Rosero Mestizo (Developer)
+- Luis Eduardo Vera Orejuela (Developer)

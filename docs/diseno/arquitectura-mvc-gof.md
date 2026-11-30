@@ -1,12 +1,13 @@
-# Arquitectura MVC en 4 Capas y Patrones GoF - AgroValle Connect
+# Arquitectura Empresarial MVC en 4 Capas y Patrones GoF
 
-## 1. Arquitectura MVC en 4 Capas
-* **Capa 1: Presentación / API REST (`@RestController` y DTOs):** Maneja las peticiones HTTP entrantes, valida la sintaxis mediante `@Valid` y retorna códigos de estado HTTP normalizados (200, 201, 400).
-* **Capa 2: Lógica de Negocio y Dominio (`@Service` y `@Transactional`):** Centraliza las reglas de negocio agrícola (validación de cédulas, cálculos logísticos) y administra la concurrencia transaccional.
-* **Capa 3: Acceso a Datos / Repositorio (`@Repository`):** Interfaces que extienden de `JpaRepository` para abstraer las consultas SQL y operaciones CRUD sobre PostgreSQL.
-* **Capa 4: Persistencia Físico-Relacional (PostgreSQL):** Almacenamiento persistente que garantiza integridad referencial y propiedades ACID.
+## 1. Arquitectura MVC Estricta en 4 Capas
+1. **Capa de Presentacion (`controller` + `dto` + `exception`):** Controladores RESTful (`/api/v1/*`) desacoplados de las entidades JPA mediante Java Records DTO (`RegistroRequest`, `PublicarCosechaRequest`, `CrearPedidoRequest`, etc.) y manejo centralizado de errores con `@RestControllerAdvice` (`ManejadorErrores`) para ocultar trazas internas del servidor.
+2. **Capa de Logica de Negocio (`service` + `service.flete` + `event` + `listener`):** Orquestacion transaccional (`@Transactional`), reglas de dominio del Valle del Cauca, calculo dinamico de tarifas y publicacion de eventos de dominio.
+3. **Capa de Acceso a Datos (`repository`):** Interfaces Spring Data JPA (`JpaRepository`) con consultas derivadas y JPQL (`calcularPromedioPreciosPorProducto`).
+4. **Capa de Persistencia Relacional (`model` + PostgreSQL 3FN + Flyway):** Esquema normalizado en Tercera Forma Normal gestionado con migraciones versionadas en `V1__schema_inicial.sql`.
 
-## 2. Patrones de Diseño GoF y Enterprise Implementados
-* **Repository:** Desacopla la lógica de negocio de la persistencia de datos mediante Spring Data JPA.
-* **Singleton / Inyección de Dependencias (IoC):** Gestión automática del ciclo de vida de los componentes mediante `@Autowired` por constructor en Java 17.
-* **Strategy (Comportamiento):** Aplicado para el cálculo dinámico de fletes y comisiones según el municipio (Dagua vs. Palmira), cumpliendo con el principio Open/Closed (OCP).
+## 2. Patrones de Diseno GoF y Enterprise Implementados
+- **Strategy (`EstrategiaFlete`):** Encapsula las tarifas logisticas por municipio del Valle del Cauca (`FleteDaguaStrategy`, `FletePalmiraStrategy`, `FleteBugaStrategy`, `FleteTuluaStrategy`, `FleteCaicedoniaStrategy`, `FleteJamundiStrategy`, `FleteCaliStrategy`) inyectadas por constructor en `CalculadoraFleteService` (cumpliendo Principio Abierto/Cerrado OCP).
+- **Observer (`ApplicationEventPublisher` + `@EventListener`):** Desacopla las notificaciones de negocio tras publicar una cosecha (`CosechaPublicadaEvent` -> `CosechaPublicadaListener`) y emitir una orden de compra (`PedidoCreadoEvent` -> `PedidoCreadoListener`).
+- **Repository & DTO:** Aislamiento del modelo relacional frente a los contratos JSON externos.
+- **IoC / Dependency Injection:** Inyeccion por constructor en todos los servicios, filtros de seguridad y controladores.

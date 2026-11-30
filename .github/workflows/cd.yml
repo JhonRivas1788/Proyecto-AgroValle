@@ -1,0 +1,43 @@
+name: CD Production
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy-production:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Dar permisos a Maven Wrapper
+        run: chmod +x mvnw
+
+      - name: Empaquetar artefacto de produccion (JAR)
+        run: ./mvnw clean package -DskipTests=false
+
+      - name: Desplegar en PaaS (Render / Railway) mediante Secrets
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: |
+          if [ -n "$DEPLOY_HOOK_URL" ]; then
+            curl -f -X POST "$DEPLOY_HOOK_URL"
+            echo "Despliegue disparado exitosamente."
+          else
+            echo "ADVERTENCIA: DEPLOY_HOOK_URL no configurado en GitHub Secrets."
+          fi
+
+      - name: Subir artefacto compilado
+        uses: actions/upload-artifact@v4
+        with:
+          name: agrovalle-connect-prod-jar
+          path: target/*.jar

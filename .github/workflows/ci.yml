@@ -1,17 +1,16 @@
-name: CI
+name: CI Pipeline
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ main, develop ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ main ]
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Descargar código
+      - name: Checkout codigo
         uses: actions/checkout@v4
 
       - name: Configurar JDK 17
@@ -19,20 +18,16 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
-          cache: maven
+          cache: 'maven'
 
-      - name: Compilar proyecto
-        run: mvn -B clean compile
+      - name: Dar permisos a Maven Wrapper
+        run: chmod +x mvnw
 
-      - name: Ejecutar Checkstyle (linter)
-        run: mvn -B checkstyle:check
+      - name: Ejecutar Checkstyle, Pruebas TDD y Verificacion JaCoCo (>= 60%)
+        run: ./mvnw clean verify
 
-      - name: Ejecutar pruebas unitarias y cobertura (JaCoCo)
-        run: mvn -B verify
-
-      - name: Publicar reporte de cobertura
-        if: always()
+      - name: Publicar reporte de cobertura JaCoCo
         uses: actions/upload-artifact@v4
         with:
-          name: jacoco-report
+          name: jacoco-coverage-report
           path: target/site/jacoco/
