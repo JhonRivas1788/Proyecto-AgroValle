@@ -1,20 +1,35 @@
+cat << 'EOF' > src/main/resources/static/index.html
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AgroValle Connect | Mercado Agricola Valle del Cauca</title>
+    <title>AgroValle Connect | Plataforma Web Agricola</title>
     <style>
-        body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; background: #f4f7f5; color: #1f2937; }
-        header { background: #1b5e20; color: white; padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; }
-        .container { max-width: 1150px; margin: 1.5rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; background: #f1f5f2; color: #1f2937; }
+        header { background: #1b5e20; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+        .session-bar { background: #e8f5e9; border-bottom: 1px solid #c8e6c9; padding: 0.6rem 2rem; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+        .alert { max-width: 1160px; margin: 1rem auto 0; padding: 0.85rem 1.2rem; border-radius: 8px; font-weight: 600; display: none; }
+        .alert.ok { display: block; background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .alert.err { display: block; background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .container { max-width: 1160px; margin: 1.2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+        @media (max-width: 820px) { .container { grid-template-columns: 1fr; } }
         .card { background: white; border-radius: 10px; padding: 1.3rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-        h2 { margin-top: 0; color: #1b5e20; font-size: 1.1rem; border-bottom: 2px solid #e8f5e9; padding-bottom: 0.4rem; }
-        input, select, button { width: 100%; padding: 0.55rem; margin: 0.3rem 0; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; }
-        button { background: #2e7d32; color: white; font-weight: 600; border: none; cursor: pointer; }
+        .full { grid-column: 1 / -1; }
+        h2 { margin-top: 0; color: #1b5e20; font-size: 1.08rem; border-bottom: 2px solid #e8f5e9; padding-bottom: 0.4rem; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; color: #475569; margin-top: 0.45rem; }
+        input, select, button { width: 100%; padding: 0.55rem; margin: 0.25rem 0; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 0.92rem; }
+        button { background: #2e7d32; color: white; font-weight: 600; border: none; cursor: pointer; margin-top: 0.6rem; }
         button:hover { background: #1b5e20; }
-        pre { background: #0f172a; color: #38bdf8; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; max-height: 280px; }
-        .badge { background: #a5d6a7; color: #1b5e20; padding: 0.3rem 0.7rem; border-radius: 999px; font-weight: bold; font-size: 0.85rem; }
+        button.secondary { background: #0f766e; }
+        button.secondary:hover { background: #115e59; }
+        button.logout { width: auto; padding: 0.35rem 0.8rem; margin: 0; background: #b91c1c; font-size: 0.82rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.88rem; }
+        th, td { border: 1px solid #e2e8f0; padding: 0.5rem 0.65rem; text-align: left; }
+        th { background: #f8fafc; color: #1b5e20; }
+        pre { background: #0f172a; color: #38bdf8; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.83rem; max-height: 260px; margin: 0; }
+        .badge { background: #a5d6a7; color: #1b5e20; padding: 0.3rem 0.75rem; border-radius: 999px; font-weight: bold; font-size: 0.85rem; }
+        .muted { color: #64748b; font-size: 0.85rem; }
     </style>
 </head>
 <body>
@@ -22,17 +37,31 @@
     <div><strong>AgroValle Connect</strong> — Conexion Directa Campo-Ciudad (Valle del Cauca)</div>
     <span id="api-status" class="badge">Verificando API...</span>
 </header>
+
+<div class="session-bar">
+    <div id="session-info">Sin sesion iniciada (Inicia sesion en la Tarjeta 2 para guardar fincas, cosechas o pedidos)</div>
+    <button id="btn-logout" class="logout" style="display:none;" onclick="cerrarSesion()">Cerrar Sesion</button>
+</div>
+
+<div id="banner" class="alert"></div>
+
 <div class="container">
     <div class="card">
-        <h2>1. Registro de Usuario</h2>
-        <input id="reg-nombre" placeholder="Nombre completo" value="Don Pedro Dagua">
-        <input id="reg-cedula" placeholder="Cedula (6-10 digitos)" value="10012345">
-        <input id="reg-correo" placeholder="Correo" value="pedro@agrovalle.co">
-        <input id="reg-pass" type="password" placeholder="Contrasena" value="Agro2026*">
+        <h2>1. Registro de Usuario (PostgreSQL)</h2>
+        <label>Nombre completo</label>
+        <input id="reg-nombre" placeholder="Ej: Carlos Gomez" value="Carlos Gomez">
+        <label>Cedula (6 a 10 digitos unicos)</label>
+        <input id="reg-cedula" placeholder="Ej: 1144098765" value="1144098765">
+        <label>Correo electronico</label>
+        <input id="reg-correo" placeholder="Ej: carlos@agrovalle.co" value="carlos@agrovalle.co">
+        <label>Contrasena (minimo 8 caracteres)</label>
+        <input id="reg-pass" type="password" value="Agro2026*">
+        <label>Rol en la plataforma</label>
         <select id="reg-rol">
-            <option value="AGRICULTOR">AGRICULTOR</option>
-            <option value="COMPRADOR">COMPRADOR</option>
+            <option value="AGRICULTOR">AGRICULTOR (Publica fincas y cosechas)</option>
+            <option value="COMPRADOR">COMPRADOR (Compra productos y genera pedidos)</option>
         </select>
+        <label>Municipio del Valle del Cauca</label>
         <select id="reg-municipio">
             <option value="Dagua">Dagua</option>
             <option value="Palmira">Palmira</option>
@@ -42,15 +71,18 @@
             <option value="Jamundi">Jamundi</option>
             <option value="Cali">Cali</option>
         </select>
-        <button onclick="registrar()">Registrar Cuenta</button>
+        <button onclick="registrar()">Guardar Nuevo Usuario</button>
     </div>
 
     <div class="card">
-        <h2>2. Login JWT & Catalogo Regional</h2>
-        <input id="log-correo" placeholder="Correo" value="pedro@agrovalle.co">
+        <h2>2. Iniciar Sesion (Token JWT)</h2>
+        <label>Correo registrado</label>
+        <input id="log-correo" placeholder="Correo" value="carlos@agrovalle.co">
+        <label>Contrasena</label>
         <input id="log-pass" type="password" placeholder="Contrasena" value="Agro2026*">
-        <button onclick="login()">Iniciar Sesion (Obtener Token JWT)</button>
-        <hr>
+        <button onclick="login()">Iniciar Sesion y Activar Permisos</button>
+        <hr style="margin: 1rem 0; border: 0; border-top: 1px solid #e2e8f0;">
+        <label>Filtrar catalogo guardado en base de datos</label>
         <select id="filtro-muni">
             <option value="">Todos los municipios</option>
             <option value="Dagua">Dagua</option>
@@ -59,142 +91,301 @@
             <option value="Tulua">Tulua</option>
             <option value="Caicedonia">Caicedonia</option>
             <option value="Jamundi">Jamundi</option>
+            <option value="Cali">Cali</option>
         </select>
-        <button onclick="consultarCatalogo()">Consultar Ofertas y Promedio de Precios</button>
+        <button class="secondary" onclick="cargarCatalogo()">Actualizar Catalogo y Promedios desde BD</button>
     </div>
 
     <div class="card">
-        <h2>3. Registrar Finca y Publicar Cosecha (Agricultor JWT)</h2>
-        <input id="finca-nombre" placeholder="Nombre finca" value="Finca El Mirador">
-        <input id="finca-vereda" placeholder="Vereda" value="El Queremal">
-        <input id="finca-muni" placeholder="Municipio" value="Dagua">
-        <button onclick="crearFinca()">Registrar Finca</button>
-        <hr>
-        <input id="prod-nombre" placeholder="Producto" value="Pina Oro Miel">
-        <input id="prod-precio" type="number" placeholder="Precio unitario" value="45000">
-        <input id="prod-stock" type="number" placeholder="Stock disponible" value="20">
-        <input id="prod-unidad" placeholder="Unidad de medida" value="Canastilla 20kg">
-        <input id="prod-finca-id" type="number" placeholder="ID de la Finca" value="1">
+        <h2>3A. Registrar Finca (Solo rol AGRICULTOR)</h2>
+        <label>Nombre de la finca</label>
+        <input id="finca-nombre" placeholder="Finca El Mirador" value="Finca El Mirador">
+        <label>Vereda</label>
+        <input id="finca-vereda" placeholder="El Queremal" value="El Queremal">
+        <label>Municipio</label>
+        <select id="finca-muni">
+            <option value="Dagua">Dagua</option>
+            <option value="Palmira">Palmira</option>
+            <option value="Buga">Buga</option>
+            <option value="Tulua">Tulua</option>
+            <option value="Caicedonia">Caicedonia</option>
+            <option value="Jamundi">Jamundi</option>
+            <option value="Cali">Cali</option>
+        </select>
+        <button onclick="crearFinca()">Guardar Finca en Base de Datos</button>
+        <div id="lista-fincas" class="muted" style="margin-top:0.7rem;">Inicia sesion como AGRICULTOR para ver tus fincas guardadas.</div>
+    </div>
+
+    <div class="card">
+        <h2>3B. Publicar Cosecha (Solo rol AGRICULTOR)</h2>
+        <label>Selecciona una de tus fincas guardadas</label>
+        <select id="prod-finca-select"><option value="">-- Primero registra o carga tus fincas --</option></select>
+        <label>Nombre del producto agricola</label>
+        <input id="prod-nombre" placeholder="Pina Oro Miel" value="Pina Oro Miel">
+        <label>Precio unitario (COP)</label>
+        <input id="prod-precio" type="number" value="45000">
+        <label>Stock disponible (unidades)</label>
+        <input id="prod-stock" type="number" value="20">
+        <label>Unidad de medida</label>
+        <input id="prod-unidad" value="Canastilla 20kg">
+        <label>Categoria</label>
         <select id="prod-cat">
             <option value="Frutas">Frutas</option>
             <option value="Verduras y Hortalizas">Verduras y Hortalizas</option>
             <option value="Tuberculos">Tuberculos</option>
             <option value="Granos y Cereales">Granos y Cereales</option>
         </select>
-        <button onclick="publicarCosecha()">Publicar Cosecha (Dispara Observer)</button>
+        <button onclick="publicarCosecha()">Guardar Cosecha y Notificar (Observer)</button>
     </div>
 
-    <div class="card">
-        <h2>4. Crear Pedido con Flete Strategy (Comprador JWT)</h2>
-        <select id="ped-destino">
-            <option value="Cali">Cali ($12.000 base)</option>
-            <option value="Jamundi">Jamundi ($15.000 base)</option>
-            <option value="Palmira">Palmira ($18.000 base)</option>
-            <option value="Dagua">Dagua ($25.000 base)</option>
-            <option value="Buga">Buga ($30.000 base)</option>
-            <option value="Tulua">Tulua ($38.000 base)</option>
-            <option value="Caicedonia">Caicedonia ($45.000 base)</option>
-        </select>
-        <input id="ped-prod-id" type="number" placeholder="ID del Producto" value="1">
-        <input id="ped-cantidad" type="number" placeholder="Cantidad" value="4">
-        <button onclick="crearPedido()">Emitir Orden de Compra (Strategy + Observer)</button>
+    <div class="card full">
+        <h2>4. Catalogo Real Guardado en PostgreSQL (Neon)</h2>
+        <div id="tabla-productos" class="muted">Cargando productos desde la base de datos...</div>
+        <div id="tabla-promedios" style="margin-top:0.8rem;"></div>
     </div>
 
-    <div class="card" style="grid-column: span 2;">
-        <h2>Respuesta JSON de la API REST</h2>
-        <pre id="output">{ "mensaje": "Listo para interactuar con /api/v1/..." }</pre>
+    <div class="card full">
+        <h2>5. Crear Orden de Compra (Solo rol COMPRADOR — Strategy + Observer)</h2>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem;">
+            <div>
+                <label>Producto disponible en catalogo</label>
+                <select id="ped-prod-select"><option value="">-- Sin productos disponibles --</option></select>
+            </div>
+            <div>
+                <label>Municipio de destino (Calculo Strategy)</label>
+                <select id="ped-destino">
+                    <option value="Cali">Cali ($12.000 flete)</option>
+                    <option value="Jamundi">Jamundi ($15.000 flete)</option>
+                    <option value="Palmira">Palmira ($18.000 flete)</option>
+                    <option value="Dagua">Dagua ($25.000 flete)</option>
+                    <option value="Buga">Buga ($30.000 flete)</option>
+                    <option value="Tulua">Tulua ($38.000 flete)</option>
+                    <option value="Caicedonia">Caicedonia ($45.000 flete)</option>
+                </select>
+            </div>
+            <div>
+                <label>Cantidad a comprar</label>
+                <input id="ped-cantidad" type="number" min="1" value="4">
+            </div>
+        </div>
+        <button onclick="crearPedido()">Confirmar y Guardar Pedido en Base de Datos</button>
+        <div id="tabla-pedidos" class="muted" style="margin-top:0.8rem;">Inicia sesion como COMPRADOR para ver tus pedidos guardados.</div>
+    </div>
+
+    <div class="card full">
+        <h2>Detalle Tecnico de la Ultima Respuesta REST (JSON)</h2>
+        <pre id="output">{ "estado": "Listo para operar contra PostgreSQL en Neon" }</pre>
     </div>
 </div>
 
 <script>
-let jwtToken = "";
-const out = (data) => document.getElementById("output").textContent = JSON.stringify(data, null, 2);
-const authHeaders = () => ({ "Content-Type": "application/json", "Authorization": "Bearer " + jwtToken });
+let session = JSON.parse(localStorage.getItem("agrovalle_session") || "null");
+
+function showBanner(msg, isOk) {
+    const b = document.getElementById("banner");
+    b.textContent = msg;
+    b.className = "alert " + (isOk ? "ok" : "err");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function updateSessionUI() {
+    const info = document.getElementById("session-info");
+    const btn = document.getElementById("btn-logout");
+    if (session && session.token) {
+        info.innerHTML = `Sesion activa: <strong>${session.correo}</strong> — Rol: <strong>${session.rol}</strong>`;
+        btn.style.display = "inline-block";
+        if (session.rol === "AGRICULTOR") cargarMisFincas();
+        if (session.rol === "COMPRADOR") cargarMisPedidos();
+    } else {
+        info.textContent = "Sin sesion iniciada (Inicia sesion en la Tarjeta 2 para guardar fincas, cosechas o pedidos)";
+        btn.style.display = "none";
+    }
+}
+
+function cerrarSesion() {
+    session = null;
+    localStorage.removeItem("agrovalle_session");
+    updateSessionUI();
+    showBanner("Sesion cerrada.", true);
+}
+
+async function callApi(url, options = {}) {
+    const headers = { "Content-Type": "application/json", ...(options.headers || {}) };
+    if (session && session.token) headers["Authorization"] = "Bearer " + session.token;
+    const res = await fetch(url, { ...options, headers });
+    const text = await res.text();
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch { data = { raw: text }; }
+    document.getElementById("output").textContent = JSON.stringify({ httpStatus: res.status, data }, null, 2);
+    return { ok: res.ok, status: res.status, data };
+}
 
 fetch("/api/v1/estado").then(r => r.json()).then(d => {
     document.getElementById("api-status").textContent = "API " + d.estado + " (" + d.version + ")";
 }).catch(() => document.getElementById("api-status").textContent = "API Offline");
 
 async function registrar() {
-    const res = await fetch("/api/v1/auth/registro", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            nombre: document.getElementById("reg-nombre").value,
-            cedula: document.getElementById("reg-cedula").value,
-            correo: document.getElementById("reg-correo").value,
-            password: document.getElementById("reg-pass").value,
-            rol: document.getElementById("reg-rol").value,
-            municipio: document.getElementById("reg-municipio").value
-        })
-    });
-    out(await res.json());
+    const body = {
+        nombre: document.getElementById("reg-nombre").value.trim(),
+        cedula: document.getElementById("reg-cedula").value.trim(),
+        correo: document.getElementById("reg-correo").value.trim(),
+        password: document.getElementById("reg-pass").value,
+        rol: document.getElementById("reg-rol").value,
+        municipio: document.getElementById("reg-municipio").value
+    };
+    const r = await callApi("/api/v1/auth/registro", { method: "POST", body: JSON.stringify(body) });
+    if (r.ok) {
+        document.getElementById("log-correo").value = body.correo;
+        document.getElementById("log-pass").value = body.password;
+        showBanner(`Usuario ${r.data.nombre} (${r.data.rol}) guardado en PostgreSQL con ID #${r.data.id}. Ahora pulsa Iniciar Sesion.`, true);
+    } else {
+        showBanner(`No se pudo registrar (HTTP ${r.status}): ${r.data?.mensaje || JSON.stringify(r.data)}`, false);
+    }
 }
 
 async function login() {
-    const res = await fetch("/api/v1/auth/login", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            correo: document.getElementById("log-correo").value,
-            password: document.getElementById("log-pass").value
-        })
-    });
-    const data = await res.json();
-    if (data.token) jwtToken = data.token;
-    out(data);
-}
-
-async function consultarCatalogo() {
-    const muni = document.getElementById("filtro-muni").value;
-    const url = muni ? `/api/v1/productos?municipio=${encodeURIComponent(muni)}` : "/api/v1/productos";
-    const catalogo = await (await fetch(url)).json();
-    const promedios = await (await fetch("/api/v1/productos/promedio-precios")).json();
-    out({ catalogo, promediosRegionales: promedios });
+    const body = {
+        correo: document.getElementById("log-correo").value.trim(),
+        password: document.getElementById("log-pass").value
+    };
+    const r = await callApi("/api/v1/auth/login", { method: "POST", body: JSON.stringify(body) });
+    if (r.ok && r.data?.token) {
+        session = r.data;
+        localStorage.setItem("agrovalle_session", JSON.stringify(session));
+        updateSessionUI();
+        showBanner(`Sesion iniciada correctamente como ${session.correo} (${session.rol}).`, true);
+    } else {
+        showBanner(`Error de autenticacion (HTTP ${r.status}): verifica correo y contrasena.`, false);
+    }
 }
 
 async function crearFinca() {
-    const res = await fetch("/api/v1/fincas", {
-        method: "POST", headers: authHeaders(),
-        body: JSON.stringify({
-            nombre: document.getElementById("finca-nombre").value,
-            vereda: document.getElementById("finca-vereda").value,
-            municipio: document.getElementById("finca-muni").value
-        })
-    });
-    const data = await res.json();
-    if (data.id) document.getElementById("prod-finca-id").value = data.id;
-    out(data);
+    if (!session || session.rol !== "AGRICULTOR") {
+        showBanner("Debes iniciar sesion con una cuenta de rol AGRICULTOR antes de registrar una finca.", false);
+        return;
+    }
+    const body = {
+        nombre: document.getElementById("finca-nombre").value.trim(),
+        vereda: document.getElementById("finca-vereda").value.trim(),
+        municipio: document.getElementById("finca-muni").value
+    };
+    const r = await callApi("/api/v1/fincas", { method: "POST", body: JSON.stringify(body) });
+    if (r.ok) {
+        showBanner(`Finca "${r.data.nombre}" guardada en PostgreSQL con ID #${r.data.id}.`, true);
+        await cargarMisFincas();
+    } else {
+        showBanner(`Error al guardar finca (HTTP ${r.status}): ${r.data?.mensaje || "Verifica tus permisos"}`, false);
+    }
+}
+
+async function cargarMisFincas() {
+    const r = await callApi("/api/v1/fincas");
+    const sel = document.getElementById("prod-finca-select");
+    const div = document.getElementById("lista-fincas");
+    if (r.ok && Array.isArray(r.data)) {
+        if (r.data.length === 0) {
+            sel.innerHTML = `<option value="">-- Aun no tienes fincas registradas --</option>`;
+            div.textContent = "Aun no has registrado fincas con este agricultor.";
+            return;
+        }
+        sel.innerHTML = r.data.map(f => `<option value="${f.id}">#${f.id} - ${f.nombre} (${f.vereda}, ${f.municipio})</option>`).join("");
+        div.innerHTML = `<strong>Tus fincas guardadas (${r.data.length}):</strong> ` + r.data.map(f => `#${f.id} ${f.nombre} (${f.municipio})`).join(" | ");
+    }
 }
 
 async function publicarCosecha() {
-    const res = await fetch("/api/v1/productos", {
-        method: "POST", headers: authHeaders(),
-        body: JSON.stringify({
-            nombre: document.getElementById("prod-nombre").value,
-            precioUnitario: Number(document.getElementById("prod-precio").value),
-            stockDisponible: Number(document.getElementById("prod-stock").value),
-            unidadMedida: document.getElementById("prod-unidad").value,
-            fincaId: Number(document.getElementById("prod-finca-id").value),
-            categoria: document.getElementById("prod-cat").value
-        })
-    });
-    const data = await res.json();
-    if (data.id) document.getElementById("ped-prod-id").value = data.id;
-    out(data);
+    if (!session || session.rol !== "AGRICULTOR") {
+        showBanner("Debes iniciar sesion con rol AGRICULTOR para publicar una cosecha.", false);
+        return;
+    }
+    const fincaId = Number(document.getElementById("prod-finca-select").value);
+    if (!fincaId) {
+        showBanner("Primero registra una finca en la Tarjeta 3A para seleccionarla.", false);
+        return;
+    }
+    const body = {
+        nombre: document.getElementById("prod-nombre").value.trim(),
+        precioUnitario: Number(document.getElementById("prod-precio").value),
+        stockDisponible: Number(document.getElementById("prod-stock").value),
+        unidadMedida: document.getElementById("prod-unidad").value.trim(),
+        fincaId: fincaId,
+        categoria: document.getElementById("prod-cat").value
+    };
+    const r = await callApi("/api/v1/productos", { method: "POST", body: JSON.stringify(body) });
+    if (r.ok) {
+        showBanner(`Cosecha "${r.data.nombre}" guardada en PostgreSQL (ID #${r.data.id}) y evento Observer disparado.`, true);
+        await cargarCatalogo();
+    } else {
+        showBanner(`Error al publicar cosecha (HTTP ${r.status}): ${r.data?.mensaje || JSON.stringify(r.data)}`, false);
+    }
+}
+
+async function cargarCatalogo() {
+    const muni = document.getElementById("filtro-muni").value;
+    const url = muni ? `/api/v1/productos?municipio=${encodeURIComponent(muni)}` : "/api/v1/productos";
+    const r = await callApi(url);
+    const prom = await callApi("/api/v1/productos/promedio-precios");
+    const cont = document.getElementById("tabla-productos");
+    const sel = document.getElementById("ped-prod-select");
+
+    if (r.ok && Array.isArray(r.data)) {
+        if (r.data.length === 0) {
+            cont.textContent = "Aun no hay productos publicados en la base de datos.";
+            sel.innerHTML = `<option value="">-- Sin productos disponibles --</option>`;
+        } else {
+            sel.innerHTML = r.data.map(p => `<option value="${p.id}">#${p.id} - ${p.nombre} ($${p.precioUnitario} | Stock: ${p.stockDisponible})</option>`).join("");
+            cont.innerHTML = `<table><thead><tr><th>ID</th><th>Producto</th><th>Precio</th><th>Stock</th><th>Unidad</th><th>Finca</th><th>Municipio</th><th>Agricultor</th></tr></thead><tbody>` +
+                r.data.map(p => `<tr><td>#${p.id}</td><td><strong>${p.nombre}</strong></td><td>$${p.precioUnitario}</td><td>${p.stockDisponible}</td><td>${p.unidadMedida}</td><td>${p.finca}</td><td>${p.municipio}</td><td>${p.agricultor}</td></tr>`).join("") +
+                `</tbody></table>`;
+        }
+    }
+    if (prom.ok && Array.isArray(prom.data) && prom.data.length > 0) {
+        document.getElementById("tabla-promedios").innerHTML = `<strong>Promedios regionales calculados:</strong> ` +
+            prom.data.map(x => `${x.producto}: $${x.precioPromedio} (${x.ofertasActivas} oferta/s)`).join(" | ");
+    }
 }
 
 async function crearPedido() {
-    const res = await fetch("/api/v1/pedidos", {
-        method: "POST", headers: authHeaders(),
-        body: JSON.stringify({
-            municipioDestino: document.getElementById("ped-destino").value,
-            items: [{
-                productoId: Number(document.getElementById("ped-prod-id").value),
-                cantidad: Number(document.getElementById("ped-cantidad").value)
-            }]
-        })
-    });
-    out(await res.json());
+    if (!session || session.rol !== "COMPRADOR") {
+        showBanner("Para crear un pedido debes registrar e iniciar sesion con una cuenta de rol COMPRADOR.", false);
+        return;
+    }
+    const productoId = Number(document.getElementById("ped-prod-select").value);
+    if (!productoId) {
+        showBanner("No hay productos seleccionados en el catalogo.", false);
+        return;
+    }
+    const body = {
+        municipioDestino: document.getElementById("ped-destino").value,
+        items: [{ productoId, cantidad: Number(document.getElementById("ped-cantidad").value) }]
+    };
+    const r = await callApi("/api/v1/pedidos", { method: "POST", body: JSON.stringify(body) });
+    if (r.ok) {
+        showBanner(`Pedido #${r.data.id} guardado en PostgreSQL. Flete Strategy: $${r.data.costoFlete} | Total: $${r.data.total}.`, true);
+        await cargarCatalogo();
+        await cargarMisPedidos();
+    } else {
+        showBanner(`Error al crear pedido (HTTP ${r.status}): ${r.data?.mensaje || JSON.stringify(r.data)}`, false);
+    }
 }
+
+async function cargarMisPedidos() {
+    const r = await callApi("/api/v1/pedidos");
+    const div = document.getElementById("tabla-pedidos");
+    if (r.ok && Array.isArray(r.data)) {
+        if (r.data.length === 0) {
+            div.textContent = "Aun no tienes pedidos registrados con este comprador.";
+            return;
+        }
+        div.innerHTML = `<table><thead><tr><th>ID Pedido</th><th>Destino</th><th>Flete (Strategy)</th><th>Total</th><th>Estado</th></tr></thead><tbody>` +
+            r.data.map(p => `<tr><td>#${p.id}</td><td>${p.municipioDestino}</td><td>$${p.costoFlete}</td><td><strong>$${p.total}</strong></td><td>${p.estado}</td></tr>`).join("") +
+            `</tbody></table>`;
+    }
+}
+
+updateSessionUI();
+cargarCatalogo();
 </script>
 </body>
 </html>
+EOF
