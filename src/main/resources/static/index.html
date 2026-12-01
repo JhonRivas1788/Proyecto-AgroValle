@@ -7,30 +7,28 @@
     <style>
         body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; background: #f4f7f5; color: #1f2937; }
         header { background: #1b5e20; color: white; padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; }
-        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-        .card { background: white; border-radius: 10px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
-        h2 { margin-top: 0; color: #1b5e20; font-size: 1.2rem; border-bottom: 2px solid #e8f5e9; padding-bottom: 0.5rem; }
-        input, select, button { width: 100%; padding: 0.65rem; margin: 0.4rem 0; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; }
+        .container { max-width: 1150px; margin: 1.5rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+        .card { background: white; border-radius: 10px; padding: 1.3rem; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        h2 { margin-top: 0; color: #1b5e20; font-size: 1.1rem; border-bottom: 2px solid #e8f5e9; padding-bottom: 0.4rem; }
+        input, select, button { width: 100%; padding: 0.55rem; margin: 0.3rem 0; border-radius: 6px; border: 1px solid #cbd5e1; box-sizing: border-box; }
         button { background: #2e7d32; color: white; font-weight: 600; border: none; cursor: pointer; }
         button:hover { background: #1b5e20; }
-        pre { background: #0f172a; color: #38bdf8; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; }
+        pre { background: #0f172a; color: #38bdf8; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; max-height: 280px; }
         .badge { background: #a5d6a7; color: #1b5e20; padding: 0.3rem 0.7rem; border-radius: 999px; font-weight: bold; font-size: 0.85rem; }
     </style>
 </head>
 <body>
 <header>
-    <div>
-        <strong>AgroValle Connect</strong> — Conexion Directa Campo-Ciudad (Valle del Cauca)
-    </div>
+    <div><strong>AgroValle Connect</strong> — Conexion Directa Campo-Ciudad (Valle del Cauca)</div>
     <span id="api-status" class="badge">Verificando API...</span>
 </header>
 <div class="container">
     <div class="card">
-        <h2>1. Registro de Usuario (Agricultor / Comerciante)</h2>
-        <input id="reg-nombre" placeholder="Nombre completo" value="Carlos Gomez">
-        <input id="reg-cedula" placeholder="Cedula (6-10 digitos)" value="1144098765">
-        <input id="reg-correo" placeholder="Correo electronico" value="carlos.dagua@agrovalle.co">
-        <input id="reg-pass" type="password" placeholder="Contrasena segura" value="Agro2026*">
+        <h2>1. Registro de Usuario</h2>
+        <input id="reg-nombre" placeholder="Nombre completo" value="Don Pedro Dagua">
+        <input id="reg-cedula" placeholder="Cedula (6-10 digitos)" value="10012345">
+        <input id="reg-correo" placeholder="Correo" value="pedro@agrovalle.co">
+        <input id="reg-pass" type="password" placeholder="Contrasena" value="Agro2026*">
         <select id="reg-rol">
             <option value="AGRICULTOR">AGRICULTOR</option>
             <option value="COMPRADOR">COMPRADOR</option>
@@ -48,8 +46,8 @@
     </div>
 
     <div class="card">
-        <h2>2. Autenticacion JWT & Catalogo Regional</h2>
-        <input id="log-correo" placeholder="Correo" value="carlos.dagua@agrovalle.co">
+        <h2>2. Login JWT & Catalogo Regional</h2>
+        <input id="log-correo" placeholder="Correo" value="pedro@agrovalle.co">
         <input id="log-pass" type="password" placeholder="Contrasena" value="Agro2026*">
         <button onclick="login()">Iniciar Sesion (Obtener Token JWT)</button>
         <hr>
@@ -58,8 +56,48 @@
             <option value="Dagua">Dagua</option>
             <option value="Palmira">Palmira</option>
             <option value="Buga">Buga</option>
+            <option value="Tulua">Tulua</option>
+            <option value="Caicedonia">Caicedonia</option>
+            <option value="Jamundi">Jamundi</option>
         </select>
         <button onclick="consultarCatalogo()">Consultar Ofertas y Promedio de Precios</button>
+    </div>
+
+    <div class="card">
+        <h2>3. Registrar Finca y Publicar Cosecha (Agricultor JWT)</h2>
+        <input id="finca-nombre" placeholder="Nombre finca" value="Finca El Mirador">
+        <input id="finca-vereda" placeholder="Vereda" value="El Queremal">
+        <input id="finca-muni" placeholder="Municipio" value="Dagua">
+        <button onclick="crearFinca()">Registrar Finca</button>
+        <hr>
+        <input id="prod-nombre" placeholder="Producto" value="Pina Oro Miel">
+        <input id="prod-precio" type="number" placeholder="Precio unitario" value="45000">
+        <input id="prod-stock" type="number" placeholder="Stock disponible" value="20">
+        <input id="prod-unidad" placeholder="Unidad de medida" value="Canastilla 20kg">
+        <input id="prod-finca-id" type="number" placeholder="ID de la Finca" value="1">
+        <select id="prod-cat">
+            <option value="Frutas">Frutas</option>
+            <option value="Verduras y Hortalizas">Verduras y Hortalizas</option>
+            <option value="Tuberculos">Tuberculos</option>
+            <option value="Granos y Cereales">Granos y Cereales</option>
+        </select>
+        <button onclick="publicarCosecha()">Publicar Cosecha (Dispara Observer)</button>
+    </div>
+
+    <div class="card">
+        <h2>4. Crear Pedido con Flete Strategy (Comprador JWT)</h2>
+        <select id="ped-destino">
+            <option value="Cali">Cali ($12.000 base)</option>
+            <option value="Jamundi">Jamundi ($15.000 base)</option>
+            <option value="Palmira">Palmira ($18.000 base)</option>
+            <option value="Dagua">Dagua ($25.000 base)</option>
+            <option value="Buga">Buga ($30.000 base)</option>
+            <option value="Tulua">Tulua ($38.000 base)</option>
+            <option value="Caicedonia">Caicedonia ($45.000 base)</option>
+        </select>
+        <input id="ped-prod-id" type="number" placeholder="ID del Producto" value="1">
+        <input id="ped-cantidad" type="number" placeholder="Cantidad" value="4">
+        <button onclick="crearPedido()">Emitir Orden de Compra (Strategy + Observer)</button>
     </div>
 
     <div class="card" style="grid-column: span 2;">
@@ -71,6 +109,7 @@
 <script>
 let jwtToken = "";
 const out = (data) => document.getElementById("output").textContent = JSON.stringify(data, null, 2);
+const authHeaders = () => ({ "Content-Type": "application/json", "Authorization": "Bearer " + jwtToken });
 
 fetch("/api/v1/estado").then(r => r.json()).then(d => {
     document.getElementById("api-status").textContent = "API " + d.estado + " (" + d.version + ")";
@@ -78,8 +117,7 @@ fetch("/api/v1/estado").then(r => r.json()).then(d => {
 
 async function registrar() {
     const res = await fetch("/api/v1/auth/registro", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             nombre: document.getElementById("reg-nombre").value,
             cedula: document.getElementById("reg-cedula").value,
@@ -94,8 +132,7 @@ async function registrar() {
 
 async function login() {
     const res = await fetch("/api/v1/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             correo: document.getElementById("log-correo").value,
             password: document.getElementById("log-pass").value
@@ -109,11 +146,54 @@ async function login() {
 async function consultarCatalogo() {
     const muni = document.getElementById("filtro-muni").value;
     const url = muni ? `/api/v1/productos?municipio=${encodeURIComponent(muni)}` : "/api/v1/productos";
-    const res = await fetch(url);
-    const catalogo = await res.json();
-    const promRes = await fetch("/api/v1/productos/promedio-precios");
-    const promedios = await promRes.json();
+    const catalogo = await (await fetch(url)).json();
+    const promedios = await (await fetch("/api/v1/productos/promedio-precios")).json();
     out({ catalogo, promediosRegionales: promedios });
+}
+
+async function crearFinca() {
+    const res = await fetch("/api/v1/fincas", {
+        method: "POST", headers: authHeaders(),
+        body: JSON.stringify({
+            nombre: document.getElementById("finca-nombre").value,
+            vereda: document.getElementById("finca-vereda").value,
+            municipio: document.getElementById("finca-muni").value
+        })
+    });
+    const data = await res.json();
+    if (data.id) document.getElementById("prod-finca-id").value = data.id;
+    out(data);
+}
+
+async function publicarCosecha() {
+    const res = await fetch("/api/v1/productos", {
+        method: "POST", headers: authHeaders(),
+        body: JSON.stringify({
+            nombre: document.getElementById("prod-nombre").value,
+            precioUnitario: Number(document.getElementById("prod-precio").value),
+            stockDisponible: Number(document.getElementById("prod-stock").value),
+            unidadMedida: document.getElementById("prod-unidad").value,
+            fincaId: Number(document.getElementById("prod-finca-id").value),
+            categoria: document.getElementById("prod-cat").value
+        })
+    });
+    const data = await res.json();
+    if (data.id) document.getElementById("ped-prod-id").value = data.id;
+    out(data);
+}
+
+async function crearPedido() {
+    const res = await fetch("/api/v1/pedidos", {
+        method: "POST", headers: authHeaders(),
+        body: JSON.stringify({
+            municipioDestino: document.getElementById("ped-destino").value,
+            items: [{
+                productoId: Number(document.getElementById("ped-prod-id").value),
+                cantidad: Number(document.getElementById("ped-cantidad").value)
+            }]
+        })
+    });
+    out(await res.json());
 }
 </script>
 </body>

@@ -19,3 +19,6 @@ Se respetaron estrictamente los limites de trabajo en progreso en GitHub Project
 ## 3. Lead Time y Cycle Time Promedio
 - **Lead Time promedio** (desde creacion en Backlog hasta Done en produccion): **3.4 dias**
 - **Cycle Time promedio** (desde inicio en In Progress hasta Done): **1.6 dias**
+
+## 4. Burndown Chart por Sprint
+- **Comportamiento del trabajo pendiente:** En cada iteración de 2 semanas el trabajo pendiente descendió de forma constante hasta alcanzar **0 Story Points restantes** en el Día 14, sin arrastre de deuda técnica ni historias inconclusas entre sprints.
