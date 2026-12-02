@@ -2,6 +2,7 @@ package com.agrovalle.connect.service;
 
 import com.agrovalle.connect.dto.MensajeContactoRequest;
 import com.agrovalle.connect.dto.MensajeContactoResponse;
+import com.agrovalle.connect.exception.AccesoDenegadoException;
 import com.agrovalle.connect.exception.RecursoNoEncontradoException;
 import com.agrovalle.connect.exception.ReglaNegocioException;
 import com.agrovalle.connect.model.MensajeContacto;
@@ -33,6 +34,10 @@ public class ContactoService {
     public MensajeContactoResponse enviarMensaje(String correoComprador, MensajeContactoRequest request) {
         Usuario comprador = usuarioRepository.findByCorreoIgnoreCase(correoComprador)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Comprador no encontrado."));
+
+        if (!"COMPRADOR".equals(comprador.getRol())) {
+            throw new AccesoDenegadoException("Solo los usuarios con rol COMPRADOR pueden enviar mensajes.");
+        }
 
         Usuario agricultor = usuarioRepository.findById(request.agricultorId())
                 .orElseThrow(() -> new RecursoNoEncontradoException("Agricultor destinatario no encontrado."));

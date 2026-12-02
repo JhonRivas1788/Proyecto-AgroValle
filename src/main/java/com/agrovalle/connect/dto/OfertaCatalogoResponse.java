@@ -11,6 +11,7 @@ public record OfertaCatalogoResponse(
         String categoria,
         String finca,
         String municipio,
+        Long agricultorId,
         String agricultor
 ) {
 }

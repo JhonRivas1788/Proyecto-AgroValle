@@ -48,6 +48,10 @@ public class ProductoService {
         Usuario agricultor = usuarioRepository.findByCorreoIgnoreCase(correoAgricultor)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Agricultor no encontrado."));
 
+        if (!"AGRICULTOR".equals(agricultor.getRol())) {
+            throw new AccesoDenegadoException("Solo los usuarios con rol AGRICULTOR pueden publicar cosechas.");
+        }
+
         Finca finca = fincaRepository.findById(request.fincaId())
                 .orElseThrow(() -> new RecursoNoEncontradoException("La finca indicada no existe."));
 
@@ -100,8 +104,8 @@ public class ProductoService {
         return productoRepository.calcularPromedioPreciosPorProducto().stream()
                 .map(fila -> new PromedioPrecioResponse(
                         (String) fila[0],
-                        BigDecimal.valueOf((Double) fila[1]).setScale(2, RoundingMode.HALF_UP),
-                        (Long) fila[2]
+                        BigDecimal.valueOf(((Number) fila[1]).doubleValue()).setScale(2, RoundingMode.HALF_UP),
+                        ((Number) fila[2]).longValue()
                 ))
                 .toList();
     }
@@ -116,6 +120,7 @@ public class ProductoService {
                 p.getCategoria().getNombre(),
                 p.getFinca().getNombre(),
                 p.getFinca().getMunicipio().getNombre(),
+                p.getFinca().getAgricultor().getId(),
                 p.getFinca().getAgricultor().getNombre()
         );
     }
