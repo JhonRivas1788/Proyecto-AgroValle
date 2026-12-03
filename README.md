@@ -2,7 +2,7 @@
 
 Plataforma Web Empresarial Agricola desarrollada en **Java 17 LTS**, **Spring Boot 3.2**, **Spring Security JWT**, **PostgreSQL (3FN)** con migraciones **Flyway**, patrones GoF (**Strategy**, **Observer**, **Repository**, **DTO**) y despliegue continuo en la nube.
 
-## Equipo Scrum (UNIAJC — Ingenieria de Software I)
+## Equipo Scrum (UNIAJC — Ingenieria de Software II)
 - **Scrum Master:** Jhon Stiven Rivas Angulo (`@JhonRivas1788`)
 - **Product Owner:** Reinaldo Daniel Nino Belalcazar
 - **Developers:** Kevin Andres Rosero Mestizo, Luis Eduardo Vera Orejuela
